@@ -57,6 +57,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Check the package
+        run: pnpm check:package
+
       - name: Publish to npm
         run: |
           cd apps/server

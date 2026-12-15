@@ -13,6 +13,7 @@
     "prepare": "husky",
     "dev": "pnpm --recursive --parallel dev",
     "build": "pnpm --filter ./apps/dashboard build && pnpm --filter ./apps/server build",
+    "check:package": "node scripts/checkPackage.js",
     "start": "pnpm --filter ./apps/server start",
     "lint": "eslint .",
     "format": "prettier --write .",

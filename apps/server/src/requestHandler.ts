@@ -1,8 +1,8 @@
 import type { Socket } from "node:net";
 import crypto from "node:crypto";
+import { isRequestComplete, parseRequest } from "@phantom/http";
 import type { RequestLogEntry } from "@phantom/shared";
 import { acceptHandshake, isWebSocketUpgrade, type WebSocketConnection } from "@phantom/websocket";
-import { isRequestComplete, parseRequest } from "./parser.ts";
 import { sendCorsPreflightResponse, sendResponse } from "./responder.ts";
 import { handleRouting } from "./router.ts";
 import { handleAdmin } from "./admin.ts";
@@ -50,10 +50,10 @@ export function handleConnection(socket: Socket, context: RequestContext) {
       const request = parseRequest(requestBuffer);
 
       if (request) {
-        currentRequest = `${request.method} ${request.path}`;
+        currentRequest = `${request.method} ${request.target}`;
 
         const isAdmin = request.path.startsWith("/_admin/");
-        const isFeed = request.path.split("?")[0] === FEED_PATH;
+        const isFeed = request.path === FEED_PATH;
 
         if ((isAdmin || isFeed) && !isSameOrigin(request.headers)) {
           logger.warn(`Refused ${currentRequest} from ${request.headers["origin"]}`);
@@ -62,7 +62,7 @@ export function handleConnection(socket: Socket, context: RequestContext) {
         }
 
         if (request.method === "OPTIONS") {
-          logger.info(`CORS Preflight ${request.path}`);
+          logger.info(`CORS Preflight ${request.target}`);
           sendCorsPreflightResponse(socket);
           requestBuffer = Buffer.alloc(0);
           return;
@@ -111,7 +111,6 @@ export function handleConnection(socket: Socket, context: RequestContext) {
 
         const start = Date.now();
         const response = handleAdmin(request, context) ?? handleRouting(request, context.store.getRoutes());
-        request.params = response.params;
 
         if (isAdmin && request.path === "/_admin/clear" && request.method === "POST") {
           feed.clearHistory();
@@ -136,7 +135,7 @@ export function handleConnection(socket: Socket, context: RequestContext) {
           const logEntry: RequestLogEntry = {
             id: crypto.randomUUID(),
             method: request.method,
-            path: request.path,
+            path: request.target,
             timestamp: start,
             headers: request.headers,
             body: request.body.toString("utf-8"),
@@ -147,7 +146,7 @@ export function handleConnection(socket: Socket, context: RequestContext) {
 
           feed.record(logEntry);
 
-          logger.request(request.method, logEntry.status, request.path, logEntry.duration);
+          logger.request(request.method, logEntry.status, request.target, logEntry.duration);
         }
 
         if (shouldError) {

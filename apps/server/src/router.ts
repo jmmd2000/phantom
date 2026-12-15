@@ -1,5 +1,5 @@
 import type { RouteConfig } from "@phantom/shared";
-import type { MockRequest } from "./parser.ts";
+import type { HttpRequest } from "@phantom/http";
 
 export interface MockResponse {
   status: number;
@@ -14,9 +14,9 @@ export interface MockResponse {
 /**
  * Finds the route that matches the request and returns its mock response, or a 404 or 400.
  */
-export function handleRouting(request: MockRequest, routes: RouteConfig[]): MockResponse {
+export function handleRouting(request: HttpRequest, routes: RouteConfig[]): MockResponse {
   if (!hasValidEncoding(request.path)) {
-    return { status: 400, message: "Bad Request", body: { error: `Path ${request.path} has invalid percent-encoding` }, params: {} };
+    return { status: 400, message: "Bad Request", body: { error: `Path ${request.target} has invalid percent-encoding` }, params: {} };
   }
 
   for (const route of routes) {
@@ -40,7 +40,7 @@ export function handleRouting(request: MockRequest, routes: RouteConfig[]): Mock
   return {
     status: 404,
     message: "Not Found",
-    body: { error: `Route ${request.path} not found` },
+    body: { error: `Route ${request.target} not found` },
     params: {},
   };
 }
@@ -53,11 +53,11 @@ function methodMatches(routeMethod: string | undefined, requestMethod: string) {
 }
 
 /**
- * Checks that the path part of a request path can be percent-decoded.
+ * Checks that a request path can be percent-decoded.
  */
 function hasValidEncoding(requestPath: string) {
   try {
-    decodeURIComponent(requestPath.split("?")[0] ?? "");
+    decodeURIComponent(requestPath);
     return true;
   } catch {
     return false;
@@ -84,7 +84,7 @@ function matchPath(pattern: string, actualPath: string) {
   });
 
   const regex = new RegExp(`^${regexPath}$`);
-  const match = actualPath.split("?")[0]?.match(regex);
+  const match = actualPath.match(regex);
 
   if (!match) return null;
 

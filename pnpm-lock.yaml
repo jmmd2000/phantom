@@ -79,6 +79,9 @@ importers:
         specifier: 7.1.0
         version: 7.1.0
     devDependencies:
+      '@phantom/http':
+        specifier: workspace:*
+        version: link:../../packages/http
       '@phantom/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -91,6 +94,15 @@ importers:
       esbuild:
         specifier: 0.28.2
         version: 0.28.2
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
+  packages/http:
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.5
+        version: 26.6.5
       typescript:
         specifier: 6.0.3
         version: 6.0.3

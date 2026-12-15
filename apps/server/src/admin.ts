@@ -1,4 +1,4 @@
-import type { MockRequest } from "./parser.ts";
+import type { HttpRequest } from "@phantom/http";
 import type { MockResponse } from "./router.ts";
 import type { RouteStore } from "./routeStore.ts";
 import type { RoutesFile } from "./routesFile.ts";
@@ -14,7 +14,7 @@ export interface AdminContext {
 /**
  * Answers the dashboard's /_admin endpoints. Returns null for any other request, including unknown /_admin paths.
  */
-export function handleAdmin(request: MockRequest, context: AdminContext): MockResponse | null {
+export function handleAdmin(request: HttpRequest, context: AdminContext): MockResponse | null {
   if (request.path === "/_admin/version" && request.method === "GET") {
     return { status: 200, message: "OK", body: { version: context.version }, params: {} };
   }

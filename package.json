@@ -19,7 +19,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check . && eslint .",
     "typecheck": "pnpm --recursive typecheck",
-    "test:unit": "vitest run --project server-unit --project websocket-unit",
+    "test:unit": "vitest run --project server-unit --project http-unit --project websocket-unit",
     "test:integration": "vitest run --project server-integration",
     "test": "pnpm test:unit && pnpm test:integration"
   },

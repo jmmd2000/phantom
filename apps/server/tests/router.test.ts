@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { handleRouting } from "../src/router.ts";
-import type { MockRequest } from "../src/parser.ts";
+import type { HttpRequest } from "@phantom/http";
 import type { RouteConfig } from "@phantom/shared";
 
 describe("handleRouting engine", () => {
@@ -17,7 +17,7 @@ describe("handleRouting engine", () => {
         headers: {},
       },
     ];
-    const req = { path: "/test/abc", method: "GET" } as MockRequest;
+    const req = { path: "/test/abc", method: "GET" } as HttpRequest;
 
     const res = handleRouting(req, mockRoutes);
 
@@ -38,7 +38,7 @@ describe("handleRouting engine", () => {
         headers: {},
       },
     ];
-    const req = { path: "/something-else", method: "GET" } as MockRequest;
+    const req = { path: "/something-else", method: "GET" } as HttpRequest;
 
     const res = handleRouting(req, mockRoutes);
 
@@ -58,7 +58,7 @@ describe("handleRouting engine", () => {
         headers: {},
       },
     ];
-    const req = { path: "/users/123/posts/456", method: "GET" } as MockRequest;
+    const req = { path: "/users/123/posts/456", method: "GET" } as HttpRequest;
 
     const result = handleRouting(req, mockRoutes);
     expect(result.params).toEqual({ id: "123", postId: "456" });
@@ -77,7 +77,7 @@ describe("handleRouting engine", () => {
         headers: {},
       },
     ];
-    const req = { path: "/search/hello%20world", method: "GET" } as MockRequest;
+    const req = { path: "/search/hello%20world", method: "GET" } as HttpRequest;
 
     const result = handleRouting(req, mockRoutes);
     expect(result.params.query).toBe("hello world");
@@ -96,7 +96,7 @@ describe("handleRouting engine", () => {
         headers: {},
       },
     ];
-    const req = { path: "/users/%E0", method: "GET" } as MockRequest;
+    const req = { path: "/users/%E0", method: "GET" } as HttpRequest;
 
     const result = handleRouting(req, mockRoutes);
     expect(result.status).toBe(400);
@@ -116,8 +116,8 @@ describe("handleRouting engine", () => {
       },
     ];
 
-    expect(handleRouting({ path: "/v1.0/status", method: "GET" } as MockRequest, mockRoutes).status).toBe(200);
-    expect(handleRouting({ path: "/v1x0/status", method: "GET" } as MockRequest, mockRoutes).status).toBe(404);
+    expect(handleRouting({ path: "/v1.0/status", method: "GET" } as HttpRequest, mockRoutes).status).toBe(200);
+    expect(handleRouting({ path: "/v1x0/status", method: "GET" } as HttpRequest, mockRoutes).status).toBe(404);
   });
 
   it("matches brackets in a route path literally", () => {
@@ -133,7 +133,7 @@ describe("handleRouting engine", () => {
         headers: {},
       },
     ];
-    const req = { path: "/files/(draft)", method: "GET" } as MockRequest;
+    const req = { path: "/files/(draft)", method: "GET" } as HttpRequest;
 
     const result = handleRouting(req, mockRoutes);
     expect(result.status).toBe(200);
@@ -145,14 +145,14 @@ describe("handleRouting engine", () => {
       { path: "/users", method: "POST", status: 201, enabled: true, body: {}, delay: 0, errorRate: 0, headers: {} },
     ];
 
-    expect(handleRouting({ path: "/users", method: "GET" } as MockRequest, mockRoutes).status).toBe(200);
-    expect(handleRouting({ path: "/users", method: "POST" } as MockRequest, mockRoutes).status).toBe(201);
-    expect(handleRouting({ path: "/users", method: "DELETE" } as MockRequest, mockRoutes).status).toBe(404);
+    expect(handleRouting({ path: "/users", method: "GET" } as HttpRequest, mockRoutes).status).toBe(200);
+    expect(handleRouting({ path: "/users", method: "POST" } as HttpRequest, mockRoutes).status).toBe(201);
+    expect(handleRouting({ path: "/users", method: "DELETE" } as HttpRequest, mockRoutes).status).toBe(404);
   });
 
   it("matches the method regardless of case", () => {
     const mockRoutes: RouteConfig[] = [{ path: "/users", method: "post", status: 201, enabled: true, body: {}, delay: 0, errorRate: 0, headers: {} }];
-    const req = { path: "/users", method: "POST" } as MockRequest;
+    const req = { path: "/users", method: "POST" } as HttpRequest;
 
     const result = handleRouting(req, mockRoutes);
     expect(result.status).toBe(201);
@@ -161,8 +161,8 @@ describe("handleRouting engine", () => {
   it("treats a route with no method as GET", () => {
     const routeWithoutMethod = { path: "/health", status: 200, enabled: true, body: {}, delay: 0, errorRate: 0, headers: {} } as RouteConfig;
 
-    expect(handleRouting({ path: "/health", method: "GET" } as MockRequest, [routeWithoutMethod]).status).toBe(200);
-    expect(handleRouting({ path: "/health", method: "POST" } as MockRequest, [routeWithoutMethod]).status).toBe(404);
+    expect(handleRouting({ path: "/health", method: "GET" } as HttpRequest, [routeWithoutMethod]).status).toBe(200);
+    expect(handleRouting({ path: "/health", method: "POST" } as HttpRequest, [routeWithoutMethod]).status).toBe(404);
   });
 
   it("extracts chaos settings (delay/errorRate)", () => {
@@ -178,7 +178,7 @@ describe("handleRouting engine", () => {
         headers: {},
       },
     ];
-    const req = { path: "/chaos", method: "GET" } as MockRequest;
+    const req = { path: "/chaos", method: "GET" } as HttpRequest;
 
     const result = handleRouting(req, mockRoutes);
     expect(result.delay).toBe(500);

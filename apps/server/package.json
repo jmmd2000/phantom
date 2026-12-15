@@ -25,6 +25,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@phantom/http": "workspace:*",
     "@phantom/shared": "workspace:*",
     "@phantom/websocket": "workspace:*",
     "@types/node": "26.6.5",

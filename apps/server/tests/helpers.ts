@@ -1,7 +1,7 @@
 import { PhantomServer } from "../src/server.ts";
 import { RouteStore } from "../src/routeStore.ts";
 import { RoutesFile } from "../src/routesFile.ts";
-import { encodeWsFrame } from "../src/ws.ts";
+import { encodeWsFrame } from "@phantom/websocket";
 
 export interface TestServer {
   baseURL: string;

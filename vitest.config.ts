@@ -2,6 +2,7 @@ import path from "node:path";
 import { configDefaults, defineConfig } from "vitest/config";
 
 const serverRoot = path.resolve(import.meta.dirname, "apps/server");
+const websocketRoot = path.resolve(import.meta.dirname, "packages/websocket");
 const integrationTests = "tests/**/*.integration.test.ts";
 
 const serverProject = { root: serverRoot };
@@ -30,6 +31,15 @@ export default defineConfig({
           ...serverTest,
           name: "server-integration",
           include: [integrationTests],
+        },
+      },
+      {
+        root: websocketRoot,
+        test: {
+          expect: { requireAssertions: true },
+          environment: "node",
+          name: "websocket-unit",
+          include: ["tests/**/*.test.ts"],
         },
       },
     ],

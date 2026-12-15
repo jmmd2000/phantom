@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
-import { encodeWsFrame, OPCODE_CLOSE } from "../src/ws.ts";
+import { encodeWsFrame, OPCODE_CLOSE } from "@phantom/websocket";
 import { clientFrame, startTestServer, type TestServer } from "./helpers.ts";
 
 const HANDSHAKE_HEADERS = {

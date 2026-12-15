@@ -135,16 +135,6 @@ export function isRequestComplete(buffer: Buffer): boolean {
   return true;
 }
 
-/**
- * Checks if the request headers indicate a WebSocket upgrade attempt.
- */
-export function isWebSocketUpgrade(headers: Record<string, string>): boolean {
-  const upgrade = headers["upgrade"]?.toLowerCase();
-  const connection = headers["connection"]?.toLowerCase();
-
-  return upgrade === "websocket" && connection?.includes("upgrade") === true;
-}
-
 function decodeChunkedBody(buffer: Buffer): Buffer {
   let offset = 0;
   const chunks: Buffer[] = [];

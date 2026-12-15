@@ -17,7 +17,7 @@ Thumbs.db
 # Config
 apps/server/routes.json
 
-# Copied in before publishing
+# Copied in when the server package is packed
 apps/server/README.md
 apps/server/LICENSE
 

@@ -57,9 +57,11 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Check the package
+        run: pnpm check:package
+
       - name: Publish to npm
         run: |
-          cp README.md LICENSE apps/server/
           cd apps/server
           npm publish --access public
 

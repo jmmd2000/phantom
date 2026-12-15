@@ -74,5 +74,6 @@ Example `routes.json` structure:
 
 - `pnpm dev`: Run the dashboard and server in development mode.
 - `pnpm build`: Build both apps.
+- `pnpm check:package`: Pack the built server, install it in an empty folder and check that it starts.
 - `pnpm start`: Run the built server. Flags pass through, such as `pnpm start --port 4000`.
 - `pnpm test`: Run the unit and integration tests.

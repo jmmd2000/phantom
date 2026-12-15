@@ -1,4 +1,5 @@
 export const OPCODE_TEXT = 0x1;
+export const OPCODE_BINARY = 0x2;
 export const OPCODE_CLOSE = 0x8;
 
 /**
@@ -33,6 +34,8 @@ export function encodeWsFrame(data: string | Buffer, opcode = OPCODE_TEXT): Buff
 
 export interface DecodedWsFrame {
   opcode: number;
+  /** False when more frames of the same message follow. */
+  isFinal: boolean;
   isMasked: boolean;
   payload: Buffer;
   /** The length of the whole frame in the buffer, header included. */
@@ -46,6 +49,7 @@ export interface DecodedWsFrame {
 export function decodeWsFrame(buffer: Buffer): DecodedWsFrame | null {
   if (buffer.length < 2) return null;
 
+  const isFinal = (buffer.readUInt8(0) & 0x80) !== 0;
   const opcode = buffer.readUInt8(0) & 0x0f;
   const isMasked = (buffer.readUInt8(1) & 0x80) !== 0;
   let payloadLength = buffer.readUInt8(1) & 0x7f;
@@ -74,5 +78,5 @@ export function decodeWsFrame(buffer: Buffer): DecodedWsFrame | null {
     }
   }
 
-  return { opcode, isMasked, payload, frameLength };
+  return { opcode, isFinal, isMasked, payload, frameLength };
 }

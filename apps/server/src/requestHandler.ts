@@ -1,14 +1,13 @@
 import type { Socket } from "node:net";
 import crypto from "node:crypto";
 import type { RequestLogEntry } from "@phantom/shared";
-import { acceptHandshake, isWebSocketUpgrade } from "@phantom/websocket";
+import { acceptHandshake, isWebSocketUpgrade, type WebSocketConnection } from "@phantom/websocket";
 import { isRequestComplete, parseRequest } from "./parser.ts";
 import { sendCorsPreflightResponse, sendResponse } from "./responder.ts";
 import { handleRouting } from "./router.ts";
 import { handleAdmin } from "./admin.ts";
 import { handleStaticFile } from "./static.ts";
 import { isSameOrigin } from "./origin.ts";
-import { WebSocketClient } from "./webSocketClient.ts";
 import { logger } from "./logger.ts";
 import type { Feed } from "./feed.ts";
 import type { RouteStore } from "./routeStore.ts";
@@ -35,7 +34,7 @@ export interface RequestContext {
  */
 export function handleConnection(socket: Socket, context: RequestContext) {
   const { feed } = context;
-  let feedClient: WebSocketClient | null = null;
+  let feedClient: WebSocketConnection | null = null;
   let requestBuffer: Buffer = Buffer.alloc(0);
   let currentRequest = "";
 
@@ -86,8 +85,7 @@ export function handleConnection(socket: Socket, context: RequestContext) {
           }
 
           logger.info("WebSocket handshake successful");
-          feedClient = new WebSocketClient(socket);
-          feed.subscribe(feedClient);
+          feedClient = feed.subscribe(socket);
           // The parser puts any bytes after the request headers in the body, so these are frames the client sent straight away.
           feedClient.receive(request.body);
           return;

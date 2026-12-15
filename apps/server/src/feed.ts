@@ -1,6 +1,6 @@
 import type { RequestLogEntry } from "@phantom/shared";
 import type { WebSocketClient } from "./webSocketClient.ts";
-import { encodeWsFrame } from "./ws.ts";
+import { encodeWsFrame } from "@phantom/websocket";
 
 const HISTORY_LIMIT = 100;
 const MAX_HISTORY_BYTES = 1024 * 1024;

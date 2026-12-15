@@ -1,5 +1,5 @@
 import type { Socket } from "node:net";
-import { decodeWsFrame, encodeWsFrame, OPCODE_CLOSE } from "./ws.ts";
+import { decodeWsFrame, encodeWsFrame, OPCODE_CLOSE } from "@phantom/websocket";
 import { logger } from "./logger.ts";
 
 const MAX_INCOMING_BYTES = 64 * 1024;

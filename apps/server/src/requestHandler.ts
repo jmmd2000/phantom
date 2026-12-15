@@ -1,11 +1,11 @@
 import type { Socket } from "node:net";
 import crypto from "node:crypto";
 import type { RequestLogEntry } from "@phantom/shared";
-import { isRequestComplete, isWebSocketUpgrade, parseRequest } from "./parser.ts";
+import { acceptHandshake, isWebSocketUpgrade } from "@phantom/websocket";
+import { isRequestComplete, parseRequest } from "./parser.ts";
 import { sendCorsPreflightResponse, sendResponse } from "./responder.ts";
 import { handleRouting } from "./router.ts";
 import { handleAdmin } from "./admin.ts";
-import { handleWebSocketHandshake } from "./ws.ts";
 import { handleStaticFile } from "./static.ts";
 import { isSameOrigin } from "./origin.ts";
 import { WebSocketClient } from "./webSocketClient.ts";
@@ -80,7 +80,10 @@ export function handleConnection(socket: Socket, context: RequestContext) {
             return;
           }
 
-          if (!handleWebSocketHandshake(socket, request)) return;
+          if (!acceptHandshake(socket, request)) {
+            sendResponse(socket, 400, "Bad Request", { error: "Invalid WebSocket handshake" });
+            return;
+          }
 
           logger.info("WebSocket handshake successful");
           feedClient = new WebSocketClient(socket);

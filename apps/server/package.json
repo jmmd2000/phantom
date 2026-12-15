@@ -20,6 +20,7 @@
   "scripts": {
     "build": "rm -rf dist && esbuild src/index.ts --bundle --platform=node --format=esm --target=es2022 --external:cac --outfile=dist/index.js && cp -r ../dashboard/build ./dist/dashboard-ui",
     "dev": "node --watch --experimental-strip-types src/index.ts",
+    "prepack": "cp ../../README.md ../../LICENSE .",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit"
   },
